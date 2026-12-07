@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
 import PodcastCard from '../components/PodcastCard';
 
@@ -11,13 +12,18 @@ export default function ListeScreen({ navigation }) {
   // 1. DURUM (STATE)
   const [podcasts, setPodcasts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
   const [genre, setGenre] = useState('Tümü');
 
   // 2. VERİYİ ÇEK
-  const loadPodcasts = async () => {
-    setLoading(true);
+  const loadPodcasts = async (isRefresh = false) => {
+    if (isRefresh) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
     setError(null);
     try {
       const response = await fetch(API_URL);
@@ -25,12 +31,13 @@ export default function ListeScreen({ navigation }) {
         throw new Error(`Sunucu hatası: ${response.status}`);
       }
       const json = await response.json();
-      setPodcasts(json.results);
+      setPodcasts(Array.isArray(json.results) ? json.results : []);
     } catch (e) {
       console.log(e);
       setError('Podcast\'ler yüklenemedi. İnterneti kontrol edin.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -41,16 +48,18 @@ export default function ListeScreen({ navigation }) {
   // Tür çipleri: verideki türler, tekrar etmeden
   const genres = ['Tümü'];
   podcasts.forEach((item) => {
-    if (!genres.includes(item.primaryGenreName)) {
+    if (item.primaryGenreName && !genres.includes(item.primaryGenreName)) {
       genres.push(item.primaryGenreName);
     }
   });
 
-  // Arama (büyük/küçük harfe duyarsız) + tür süzgeci
+  // Arama (büyük/küçük harfe duyarsız, ad ve yapımcı) + tür süzgeci
+  const query = search.trim().toLowerCase();
   const filtered = podcasts.filter((item) => {
-    const nameMatch = item.collectionName.toLowerCase().includes(search.toLowerCase());
+    const nameMatch = (item.collectionName || '').toLowerCase().includes(query);
+    const artistMatch = (item.artistName || '').toLowerCase().includes(query);
     const genreMatch = genre === 'Tümü' || item.primaryGenreName === genre;
-    return nameMatch && genreMatch;
+    return (nameMatch || artistMatch) && genreMatch;
   });
 
   // 3. EKRAN
@@ -58,12 +67,21 @@ export default function ListeScreen({ navigation }) {
     <SafeAreaView style={styles.container} edges={['top']}>
       <Text style={styles.title}>Tarih Podcast'leri</Text>
 
-      <TextInput
-        style={styles.search}
-        placeholder="Podcast ara..."
-        value={search}
-        onChangeText={setSearch}
-      />
+      <View style={styles.searchBox}>
+        <Ionicons name="search" size={18} color="#71717a" />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Podcast veya yapımcı ara..."
+          placeholderTextColor="#71717a"
+          value={search}
+          onChangeText={setSearch}
+        />
+        {search.length > 0 && (
+          <Pressable onPress={() => setSearch('')} hitSlop={8}>
+            <Ionicons name="close-circle" size={18} color="#71717a" />
+          </Pressable>
+        )}
+      </View>
 
       <View>
         <FlatList
@@ -88,7 +106,7 @@ export default function ListeScreen({ navigation }) {
       {error && (
         <View style={styles.errorBox}>
           <Text style={styles.errorText}>{error}</Text>
-          <Pressable style={styles.retry} onPress={loadPodcasts}>
+          <Pressable style={styles.retry} onPress={() => loadPodcasts()}>
             <Text style={styles.retryText}>Tekrar dene</Text>
           </Pressable>
         </View>
@@ -106,6 +124,13 @@ export default function ListeScreen({ navigation }) {
             />
           )}
           contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => loadPodcasts(true)}
+              tintColor="#18181b"
+            />
+          }
           ListHeaderComponent={<Text style={styles.info}>{filtered.length} podcast</Text>}
           ListEmptyComponent={<Text style={styles.empty}>Sonuç bulunamadı.</Text>}
         />
@@ -158,13 +183,19 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '700',
   },
-  search: {
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     height: 46,
     marginHorizontal: 16,
     marginBottom: 10,
     paddingHorizontal: 14,
     borderRadius: 12,
     backgroundColor: '#e4e4e7',
+  },
+  searchInput: {
+    flex: 1,
     fontSize: 16,
     color: '#18181b',
   },
