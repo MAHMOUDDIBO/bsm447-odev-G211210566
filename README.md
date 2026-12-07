@@ -24,9 +24,9 @@ Anahtar alan: `collectionId`
 |---|---|---|
 | ![Liste](screenshots/liste.jpg) | ![Detay](screenshots/detay.jpg) | ![Kaydedilenler](screenshots/kaydedilenler.jpg) |
 
-- **Liste:** Podcast adı, yapımcı ve kapak görseli. Büyük/küçük harfe duyarsız arama ve tür çipleriyle süzme.
+- **Liste:** Podcast adı, yapımcı ve kapak görseli. Ad/yapımcı bazlı büyük/küçük harfe duyarsız arama, arama temizleme, tür çipleriyle süzme ve aşağı çekerek yenileme.
 - **Detay:** Tür, bölüm sayısı, son bölüm tarihi ("x gün önce"), Kaydet / Kaydedilenlerden çıkar, "Apple Podcasts'ta aç" ve "Paylaş" düğmeleri.
-- **Kaydedilenler:** Kaydedilen podcast'ler; uygulama kapatılıp açılınca da durur.
+- **Kaydedilenler:** Kaydedilen podcast'ler, toplam sayı ve hızlı kaldırma düğmesi; uygulama kapatılıp açılınca da durur.
 
 Gezinme: Liste ve Kaydedilenler alt sekmelerde (Bottom Tab), Detay bunların üstünde Stack ile açılır. Kayıt Detay'a `route.params` ile gönderilir.
 
@@ -45,8 +45,11 @@ npx expo start
 ## Klasör yapısı
 
 ```
-App.js                         Navigasyon (Stack + Bottom Tab)
-screens/ListeScreen.js         Liste, arama, tür çipleri
+App.js                         Navigasyon (Stack + Bottom Tab) ve StatusBar
+components/PodcastCard.js      Ortak podcast kartı bileşeni
+screens/ListeScreen.js         Liste, arama, yenileme, tür çipleri
 screens/DetayScreen.js         Detay, kaydet, Apple Podcasts, paylaş
 screens/KaydedilenlerScreen.js Kaydedilenler (AsyncStorage)
+utils/storage.js               AsyncStorage kaydetme/okuma yardımcıları
+eas.json                       EAS APK derleme yapılandırması
 ```
