@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const STORAGE_KEY = 'kaydedilenler'; // Detay ekranındaki anahtarın aynısı
+import { getSavedPodcasts } from '../utils/storage';
 
 export default function KaydedilenlerScreen({ navigation }) {
   // 1. DURUM (STATE)
@@ -11,12 +10,8 @@ export default function KaydedilenlerScreen({ navigation }) {
 
   // 2. KAYDEDİLENLERİ OKU (telefonda saklanan liste)
   const loadSaved = async () => {
-    try {
-      const data = await AsyncStorage.getItem(STORAGE_KEY);
-      setSaved(data ? JSON.parse(data) : []);
-    } catch (e) {
-      console.log(e);
-    }
+    const list = await getSavedPodcasts();
+    setSaved(list);
   };
 
   // Sekmeye her dönüldüğünde listeyi yeniden oku

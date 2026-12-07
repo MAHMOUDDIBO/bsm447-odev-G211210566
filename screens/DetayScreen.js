@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const STORAGE_KEY = 'kaydedilenler'; // Kaydedilenler bu anahtarla telefonda saklanır
+import { isPodcastSaved, toggleSavedPodcast } from '../utils/storage';
 
 // Son bölüm tarihini "x gün önce" biçimine çevirir
 const gunOnce = (tarih) => {
@@ -23,30 +22,20 @@ export default function DetayScreen({ route, navigation }) {
 
   // Ekran açılınca: bu podcast daha önce kaydedilmiş mi?
   const checkSaved = async () => {
-    const data = await AsyncStorage.getItem(STORAGE_KEY);
-    const list = data ? JSON.parse(data) : [];
-    setIsSaved(list.some((item) => item.collectionId === podcast.collectionId));
+    const savedState = await isPodcastSaved(podcast.collectionId);
+    setIsSaved(savedState);
   };
 
   useEffect(() => {
     checkSaved();
-  }, []);
+  }, [podcast.collectionId]);
 
   // 2. DÜĞMELER
   // Kaydet / Kaydedilenlerden çıkar
   const toggleSave = async () => {
     try {
-      const data = await AsyncStorage.getItem(STORAGE_KEY);
-      let list = data ? JSON.parse(data) : [];
-
-      if (isSaved) {
-        list = list.filter((item) => item.collectionId !== podcast.collectionId);
-      } else {
-        list.push(podcast);
-      }
-
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      setIsSaved(!isSaved);
+      const nextSaved = await toggleSavedPodcast(podcast);
+      setIsSaved(nextSaved);
     } catch (e) {
       console.log(e);
     }
