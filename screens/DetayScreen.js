@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -7,7 +7,14 @@ import { isPodcastSaved, toggleSavedPodcast } from '../utils/storage';
 
 // Son bölüm tarihini "x gün önce" biçimine çevirir
 const gunOnce = (tarih) => {
-  const fark = Date.now() - new Date(tarih).getTime(); // milisaniye
+  if (!tarih) {
+    return 'Bilinmiyor';
+  }
+  const timestamp = new Date(tarih).getTime();
+  if (Number.isNaN(timestamp)) {
+    return 'Bilinmiyor';
+  }
+  const fark = Date.now() - timestamp; // milisaniye
   const gun = Math.floor(fark / (1000 * 60 * 60 * 24));
   if (gun <= 0) {
     return 'Bugün';
@@ -28,7 +35,9 @@ export default function DetayScreen({ route, navigation }) {
 
   useEffect(() => {
     checkSaved();
-  }, [podcast.collectionId]);
+    const unsubscribe = navigation.addListener('focus', checkSaved);
+    return unsubscribe;
+  }, [navigation, podcast.collectionId]);
 
   // 2. DÜĞMELER
   // Kaydet / Kaydedilenlerden çıkar
@@ -41,16 +50,32 @@ export default function DetayScreen({ route, navigation }) {
     }
   };
 
-  const openApple = () => {
-    Linking.openURL(podcast.collectionViewUrl);
+  const openApple = async () => {
+    const url = podcast.collectionViewUrl;
+    if (!url) {
+      Alert.alert('Bağlantı yok', 'Bu podcast için Apple Podcasts bağlantısı bulunamadı.');
+      return;
+    }
+    try {
+      const supported = await Linking.canOpenURL(url);
+      if (!supported) {
+        Alert.alert('Açılamadı', 'Apple Podcasts bağlantısı bu cihazda açılamıyor.');
+        return;
+      }
+      await Linking.openURL(url);
+    } catch (e) {
+      console.log(e);
+      Alert.alert('Hata', 'Bağlantı açılırken bir sorun oluştu.');
+    }
   };
 
   // Ek kural 9: kaydın adını ve bağlantısını paylaş
   const sharePodcast = async () => {
     try {
-      await Share.share({
-        message: `${podcast.collectionName}\n${podcast.collectionViewUrl}`,
-      });
+      const message = podcast.collectionViewUrl
+        ? `${podcast.collectionName}\n${podcast.collectionViewUrl}`
+        : podcast.collectionName;
+      await Share.share({ message });
     } catch (e) {
       console.log(e);
     }
@@ -68,7 +93,7 @@ export default function DetayScreen({ route, navigation }) {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Image source={{ uri: podcast.artworkUrl600 }} style={styles.artwork} />
+        <Image source={{ uri: podcast.artworkUrl600 || podcast.artworkUrl100 }} style={styles.artwork} />
 
         <Text style={styles.name}>{podcast.collectionName}</Text>
         <Text style={styles.artist}>{podcast.artistName}</Text>
@@ -76,12 +101,12 @@ export default function DetayScreen({ route, navigation }) {
         <View style={styles.infoBox}>
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Tür</Text>
-            <Text style={styles.infoValue}>{podcast.primaryGenreName}</Text>
+            <Text style={styles.infoValue}>{podcast.primaryGenreName || 'Bilinmiyor'}</Text>
           </View>
           <View style={styles.separator} />
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Bölüm sayısı</Text>
-            <Text style={styles.infoValue}>{podcast.trackCount}</Text>
+            <Text style={styles.infoValue}>{podcast.trackCount ?? '-'}</Text>
           </View>
           <View style={styles.separator} />
           <View style={styles.infoRow}>
