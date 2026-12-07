@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import PodcastCard from '../components/PodcastCard';
 import { getSavedPodcasts } from '../utils/storage';
 
 export default function KaydedilenlerScreen({ navigation }) {
@@ -30,17 +31,11 @@ export default function KaydedilenlerScreen({ navigation }) {
         data={saved}
         keyExtractor={(item) => String(item.collectionId)}
         renderItem={({ item }) => (
-          <Pressable
-            style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+          <PodcastCard
+            podcast={item}
+            artworkSize={64}
             onPress={() => navigation.navigate('Detay', { podcast: item })}
-          >
-            <Image source={{ uri: item.artworkUrl100 }} style={styles.artwork} />
-
-            <View style={styles.cardText}>
-              <Text style={styles.name} numberOfLines={2}>{item.collectionName}</Text>
-              <Text style={styles.detail} numberOfLines={1}>{item.artistName}</Text>
-            </View>
-          </Pressable>
+          />
         )}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={<Text style={styles.empty}>Henüz kaydedilen podcast yok.</Text>}
@@ -67,36 +62,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 24,
     gap: 12,
-  },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    padding: 12,
-    borderRadius: 16,
-    backgroundColor: '#fff',
-  },
-  cardPressed: {
-    opacity: 0.6,
-  },
-  artwork: {
-    width: 64,
-    height: 64,
-    borderRadius: 12,
-    backgroundColor: '#e4e4e7',
-  },
-  cardText: {
-    flex: 1,
-  },
-  name: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#18181b',
-  },
-  detail: {
-    fontSize: 13,
-    color: '#71717a',
-    marginTop: 4,
   },
   empty: {
     padding: 32,

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import PodcastCard from '../components/PodcastCard';
 
 // K27-b · Tarih podcast'leri (iTunes Search)
 const API_URL = 'https://itunes.apple.com/search?limit=25&term=history&entity=podcast';
@@ -97,18 +99,11 @@ export default function ListeScreen({ navigation }) {
           data={filtered}
           keyExtractor={(item) => String(item.collectionId)}
           renderItem={({ item }) => (
-            <Pressable
-              style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+            <PodcastCard
+              podcast={item}
+              showGenre
               onPress={() => navigation.navigate('Detay', { podcast: item })}
-            >
-              <Image source={{ uri: item.artworkUrl100 }} style={styles.artwork} />
-
-              <View style={styles.cardText}>
-                <Text style={styles.name} numberOfLines={2}>{item.collectionName}</Text>
-                <Text style={styles.detail} numberOfLines={1}>{item.artistName}</Text>
-                <Text style={styles.genre}>{item.primaryGenreName}</Text>
-              </View>
-            </Pressable>
+            />
           )}
           contentContainerStyle={styles.listContent}
           ListHeaderComponent={<Text style={styles.info}>{filtered.length} podcast</Text>}
@@ -201,47 +196,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 24,
     gap: 12,
-  },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    padding: 12,
-    borderRadius: 16,
-    backgroundColor: '#fff',
-  },
-  cardPressed: {
-    opacity: 0.6,
-  },
-  artwork: {
-    width: 80,
-    height: 80,
-    borderRadius: 12,
-    backgroundColor: '#e4e4e7',
-  },
-  cardText: {
-    flex: 1,
-  },
-  name: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#18181b',
-  },
-  detail: {
-    fontSize: 13,
-    color: '#71717a',
-    marginTop: 4,
-  },
-  genre: {
-    alignSelf: 'flex-start',
-    marginTop: 8,
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    borderRadius: 6,
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#3f3f46',
-    backgroundColor: '#f4f4f5',
   },
   empty: {
     padding: 32,
