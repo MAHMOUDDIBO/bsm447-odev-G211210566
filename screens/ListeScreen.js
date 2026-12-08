@@ -31,7 +31,11 @@ export default function ListeScreen({ navigation }) {
         throw new Error(`Sunucu hatası: ${response.status}`);
       }
       const json = await response.json();
-      setPodcasts(Array.isArray(json.results) ? json.results : []);
+      const results = Array.isArray(json.results) ? json.results : [];
+      setPodcasts(results);
+      if (genre !== 'Tümü' && !results.some((item) => item.primaryGenreName === genre)) {
+        setGenre('Tümü');
+      }
     } catch (e) {
       console.log(e);
       setError('Podcast\'ler yüklenemedi. İnterneti kontrol edin.');
@@ -73,6 +77,8 @@ export default function ListeScreen({ navigation }) {
           style={styles.searchInput}
           placeholder="Podcast veya yapımcı ara..."
           placeholderTextColor="#71717a"
+          returnKeyType="search"
+          clearButtonMode="never"
           value={search}
           onChangeText={setSearch}
         />
@@ -88,6 +94,7 @@ export default function ListeScreen({ navigation }) {
           data={genres}
           horizontal
           showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           keyExtractor={(item) => item}
           contentContainerStyle={styles.chipList}
           renderItem={({ item }) => (
@@ -124,6 +131,8 @@ export default function ListeScreen({ navigation }) {
             />
           )}
           contentContainerStyle={styles.listContent}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -132,7 +141,22 @@ export default function ListeScreen({ navigation }) {
             />
           }
           ListHeaderComponent={<Text style={styles.info}>{filtered.length} podcast</Text>}
-          ListEmptyComponent={<Text style={styles.empty}>Sonuç bulunamadı.</Text>}
+          ListEmptyComponent={
+            <View style={styles.emptyBox}>
+              <Text style={styles.empty}>Sonuç bulunamadı.</Text>
+              {(query.length > 0 || genre !== 'Tümü') && (
+                <Pressable
+                  style={styles.resetButton}
+                  onPress={() => {
+                    setSearch('');
+                    setGenre('Tümü');
+                  }}
+                >
+                  <Text style={styles.resetText}>Filtreleri temizle</Text>
+                </Pressable>
+              )}
+            </View>
+          }
         />
       )}
     </SafeAreaView>
@@ -228,9 +252,24 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     gap: 12,
   },
-  empty: {
+  emptyBox: {
     padding: 32,
+    alignItems: 'center',
+    gap: 12,
+  },
+  empty: {
     textAlign: 'center',
     color: '#a1a1aa',
+  },
+  resetButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: '#18181b',
+  },
+  resetText: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '600',
   },
 });
