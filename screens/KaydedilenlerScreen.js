@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import PodcastCard from '../components/PodcastCard';
-import { getSavedPodcasts, removeSavedPodcast } from '../utils/storage';
+import { clearSavedPodcasts, getSavedPodcasts, removeSavedPodcast } from '../utils/storage';
 
 export default function KaydedilenlerScreen({ navigation }) {
   // 1. DURUM (STATE)
@@ -33,10 +33,39 @@ export default function KaydedilenlerScreen({ navigation }) {
     }
   };
 
+  const handleClearAll = () => {
+    Alert.alert(
+      'Tümünü temizle',
+      'Kaydedilen tüm podcast\'ler silinsin mi?',
+      [
+        { text: 'Vazgeç', style: 'cancel' },
+        {
+          text: 'Sil',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const nextList = await clearSavedPodcasts();
+              setSaved(nextList);
+            } catch (e) {
+              console.log(e);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   // 3. EKRAN
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <Text style={styles.title}>Kaydedilenler</Text>
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>Kaydedilenler</Text>
+        {saved.length > 0 && (
+          <Pressable style={styles.clearButton} onPress={handleClearAll} hitSlop={8}>
+            <Text style={styles.clearText}>Temizle</Text>
+          </Pressable>
+        )}
+      </View>
 
       <FlatList
         data={saved}
@@ -57,11 +86,25 @@ export default function KaydedilenlerScreen({ navigation }) {
             }
           />
         )}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          saved.length === 0 && styles.emptyContainer,
+        ]}
         ListHeaderComponent={
           saved.length > 0 ? <Text style={styles.info}>{saved.length} podcast</Text> : null
         }
-        ListEmptyComponent={<Text style={styles.empty}>Henüz kaydedilen podcast yok.</Text>}
+        ListEmptyComponent={
+          <View style={styles.emptyBox}>
+            <Ionicons name="bookmark-outline" size={40} color="#a1a1aa" />
+            <Text style={styles.empty}>Henüz kaydedilen podcast yok.</Text>
+            <Pressable
+              style={styles.discoverButton}
+              onPress={() => navigation.navigate('Liste')}
+            >
+              <Text style={styles.discoverText}>Podcast'leri keşfet</Text>
+            </Pressable>
+          </View>
+        }
       />
     </SafeAreaView>
   );
@@ -73,18 +116,36 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f4f4f5',
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 12,
+  },
   title: {
     fontSize: 30,
     fontWeight: '800',
     color: '#18181b',
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 12,
+  },
+  clearButton: {
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+  },
+  clearText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#b91c1c',
   },
   listContent: {
     paddingHorizontal: 16,
     paddingBottom: 24,
     gap: 12,
+  },
+  emptyContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
   info: {
     paddingBottom: 4,
@@ -94,9 +155,26 @@ const styles = StyleSheet.create({
   removeButton: {
     padding: 6,
   },
-  empty: {
+  emptyBox: {
+    alignItems: 'center',
     padding: 32,
+    gap: 12,
+  },
+  empty: {
     textAlign: 'center',
-    color: '#a1a1aa',
+    fontSize: 15,
+    color: '#71717a',
+  },
+  discoverButton: {
+    marginTop: 4,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    backgroundColor: '#18181b',
+  },
+  discoverText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

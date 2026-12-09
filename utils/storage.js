@@ -50,3 +50,11 @@ export async function removeSavedPodcast(collectionId) {
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
   return nextList;
 }
+
+/**
+ * Kaydedilen tüm podcast'leri temizler.
+ */
+export async function clearSavedPodcasts() {
+  await AsyncStorage.removeItem(STORAGE_KEY);
+  return [];
+}
