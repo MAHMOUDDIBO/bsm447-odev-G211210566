@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Alert, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
+import Artwork from '../components/Artwork';
 import { isPodcastSaved, toggleSavedPodcast } from '../utils/storage';
 
 // Son bölüm tarihini "x gün önce" biçimine çevirir
@@ -83,7 +84,7 @@ export default function DetayScreen({ route, navigation }) {
 
   // 3. EKRAN
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       {/* Kendi başlığımız: Android'de telefon dili Arapça olunca hazır başlık ters çıkıyordu */}
       <View style={styles.header}>
         <Pressable style={styles.backButton} onPress={() => navigation.goBack()}>
@@ -93,7 +94,12 @@ export default function DetayScreen({ route, navigation }) {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Image source={{ uri: podcast.artworkUrl600 || podcast.artworkUrl100 }} style={styles.artwork} />
+        <Artwork
+          uri={podcast.artworkUrl600 || podcast.artworkUrl100}
+          size={220}
+          borderRadius={20}
+          style={styles.artwork}
+        />
 
         <Text style={styles.name}>{podcast.collectionName}</Text>
         <Text style={styles.artist}>{podcast.artistName}</Text>
@@ -162,12 +168,8 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   artwork: {
-    width: 220,
-    height: 220,
-    borderRadius: 20,
     alignSelf: 'center',
     marginTop: 8,
-    backgroundColor: '#e4e4e7',
   },
   name: {
     fontSize: 24,

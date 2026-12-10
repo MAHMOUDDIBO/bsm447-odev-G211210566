@@ -1,4 +1,6 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import Artwork from './Artwork';
 
 /**
  * Liste ve Kaydedilenler ekranlarında ortak kullanılan podcast kartı.
@@ -15,10 +17,7 @@ export default function PodcastCard({
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
       onPress={onPress}
     >
-      <Image
-        source={{ uri: podcast.artworkUrl100 }}
-        style={[styles.artwork, { width: artworkSize, height: artworkSize }]}
-      />
+      <Artwork uri={podcast.artworkUrl100} size={artworkSize} borderRadius={12} />
 
       <View style={styles.cardText}>
         <Text style={styles.name} numberOfLines={2}>
@@ -48,10 +47,6 @@ const styles = StyleSheet.create({
   },
   cardPressed: {
     opacity: 0.6,
-  },
-  artwork: {
-    borderRadius: 12,
-    backgroundColor: '#e4e4e7',
   },
   cardText: {
     flex: 1,
