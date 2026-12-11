@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import PodcastCard from '../components/PodcastCard';
+import { getSavedPodcasts } from '../utils/storage';
 
 // K27-b · Tarih podcast'leri (iTunes Search)
 const API_URL = 'https://itunes.apple.com/search?limit=25&term=history&entity=podcast';
@@ -16,6 +17,12 @@ export default function ListeScreen({ navigation }) {
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
   const [genre, setGenre] = useState('Tümü');
+  const [savedIds, setSavedIds] = useState(() => new Set());
+
+  const loadSavedIds = async () => {
+    const list = await getSavedPodcasts();
+    setSavedIds(new Set(list.map((item) => item.collectionId)));
+  };
 
   // 2. VERİYİ ÇEK
   const loadPodcasts = async (isRefresh = false) => {
@@ -47,7 +54,10 @@ export default function ListeScreen({ navigation }) {
 
   useEffect(() => {
     loadPodcasts();
-  }, []);
+    loadSavedIds();
+    const unsubscribe = navigation.addListener('focus', loadSavedIds);
+    return unsubscribe;
+  }, [navigation]);
 
   // Tür çipleri: verideki türler, tekrar etmeden
   const genres = ['Tümü'];
@@ -89,24 +99,26 @@ export default function ListeScreen({ navigation }) {
         )}
       </View>
 
-      <View>
-        <FlatList
-          data={genres}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyExtractor={(item) => item}
-          contentContainerStyle={styles.chipList}
-          renderItem={({ item }) => (
-            <Pressable
-              style={[styles.chip, genre === item && styles.chipActive]}
-              onPress={() => setGenre(item)}
-            >
-              <Text style={[styles.chipText, genre === item && styles.chipTextActive]}>{item}</Text>
-            </Pressable>
-          )}
-        />
-      </View>
+      {genres.length > 1 && (
+        <View>
+          <FlatList
+            data={genres}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyExtractor={(item) => item}
+            contentContainerStyle={styles.chipList}
+            renderItem={({ item }) => (
+              <Pressable
+                style={[styles.chip, genre === item && styles.chipActive]}
+                onPress={() => setGenre(item)}
+              >
+                <Text style={[styles.chipText, genre === item && styles.chipTextActive]}>{item}</Text>
+              </Pressable>
+            )}
+          />
+        </View>
+      )}
 
       {loading && <ActivityIndicator size="large" color="#18181b" style={styles.loader} />}
 
@@ -128,6 +140,11 @@ export default function ListeScreen({ navigation }) {
               podcast={item}
               showGenre
               onPress={() => navigation.navigate('Detay', { podcast: item })}
+              rightAccessory={
+                savedIds.has(item.collectionId) ? (
+                  <Ionicons name="bookmark" size={18} color="#f59e0b" />
+                ) : null
+              }
             />
           )}
           contentContainerStyle={styles.listContent}
