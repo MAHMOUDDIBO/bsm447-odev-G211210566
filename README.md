@@ -32,7 +32,7 @@ Gezinme: Liste ve Kaydedilenler alt sekmelerde (Bottom Tab), Detay bunların üs
 
 ## Bağlantılar
 
-- **APK:** _eklenecek_
+- **APK:** [Android APK İndir (EAS Build)](https://expo.dev/artifacts/eas/aTo0tdDFbAN2AlfFfiK338EBezJ1UsmsUmLYTfulcrA.apk)
 - **Ekran kaydı (en fazla 1 dk):** _eklenecek_
 
 ## Çalıştırma
@@ -42,10 +42,17 @@ npm install
 npx expo start
 ```
 
+Android APK oluşturmak için:
+
+```
+npx eas-cli@latest build --platform android --profile preview
+```
+
 ## Klasör yapısı
 
 ```
 App.js                         Navigasyon (Stack + Bottom Tab) ve StatusBar
+components/Artwork.js          Kapak görseli ve yer tutucu bileşeni
 components/PodcastCard.js      Ortak podcast kartı bileşeni
 screens/ListeScreen.js         Liste, arama, yenileme, tür çipleri
 screens/DetayScreen.js         Detay, kaydet, Apple Podcasts, paylaş
