@@ -16,6 +16,8 @@ export default function PodcastCard({
     <Pressable
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${podcast.collectionName || ''}, ${podcast.artistName || ''}`}
     >
       <Artwork uri={podcast.artworkUrl100} size={artworkSize} borderRadius={12} />
 

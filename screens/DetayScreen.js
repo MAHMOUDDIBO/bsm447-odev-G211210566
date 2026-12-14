@@ -87,7 +87,13 @@ export default function DetayScreen({ route, navigation }) {
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       {/* Kendi başlığımız: Android'de telefon dili Arapça olunca hazır başlık ters çıkıyordu */}
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => navigation.goBack()}>
+        <Pressable
+          style={({ pressed }) => [styles.backButton, pressed && styles.buttonPressed]}
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="Geri dön"
+          hitSlop={8}
+        >
           <Ionicons name="arrow-back" size={24} color="#18181b" />
         </Pressable>
         <Text style={styles.headerTitle}>Podcast Detayı</Text>
@@ -121,19 +127,38 @@ export default function DetayScreen({ route, navigation }) {
           </View>
         </View>
 
-        <Pressable style={[styles.saveButton, isSaved && styles.saveButtonActive]} onPress={toggleSave}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.saveButton,
+            isSaved && styles.saveButtonActive,
+            pressed && styles.buttonPressed,
+          ]}
+          onPress={toggleSave}
+          accessibilityRole="button"
+          accessibilityLabel={isSaved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        >
           <Ionicons name={isSaved ? 'bookmark' : 'bookmark-outline'} size={18} color={isSaved ? '#fff' : '#18181b'} />
           <Text style={[styles.saveText, isSaved && styles.saveTextActive]}>
             {isSaved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
           </Text>
         </Pressable>
 
-        <Pressable style={styles.primaryButton} onPress={openApple}>
+        <Pressable
+          style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}
+          onPress={openApple}
+          accessibilityRole="button"
+          accessibilityLabel="Apple Podcasts'ta aç"
+        >
           <Ionicons name="logo-apple" size={18} color="#fff" />
           <Text style={styles.primaryText}>Apple Podcasts'ta aç</Text>
         </Pressable>
 
-        <Pressable style={styles.secondaryButton} onPress={sharePodcast}>
+        <Pressable
+          style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
+          onPress={sharePodcast}
+          accessibilityRole="button"
+          accessibilityLabel="Paylaş"
+        >
           <Ionicons name="share-outline" size={18} color="#18181b" />
           <Text style={styles.secondaryText}>Paylaş</Text>
         </Pressable>
@@ -192,7 +217,9 @@ const styles = StyleSheet.create({
   },
   infoRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 12,
     paddingVertical: 14,
   },
   infoLabel: {
@@ -200,9 +227,14 @@ const styles = StyleSheet.create({
     color: '#71717a',
   },
   infoValue: {
+    flexShrink: 1,
+    textAlign: 'right',
     fontSize: 15,
     fontWeight: '600',
     color: '#18181b',
+  },
+  buttonPressed: {
+    opacity: 0.75,
   },
   separator: {
     height: 1,
