@@ -35,7 +35,7 @@ Gezinme: Liste ve Kaydedilenler alt sekmelerde (Bottom Tab), Detay bunların üs
 
 ## Bağlantılar
 
-- **APK:** [Android APK İndir (EAS Build)](https://expo.dev/artifacts/eas/aTo0tdDFbAN2AlfFfiK338EBezJ1UsmsUmLYTfulcrA.apk)
+- **APK:** [Android APK İndir (EAS Build)](https://expo.dev/artifacts/eas/VIHfoSyQhGeVxWwuvhLO95vrk1hsf3ln8MqN2Rcw09I.apk)
 - **Ekran kaydı (en fazla 1 dk):** _eklenecek_
 
 ## Çalıştırma
