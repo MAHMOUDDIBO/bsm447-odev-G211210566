@@ -28,8 +28,15 @@ export default function PodcastCard({
         <Text style={styles.detail} numberOfLines={1}>
           {podcast.artistName}
         </Text>
-        {showGenre && !!podcast.primaryGenreName && (
-          <Text style={styles.genre}>{podcast.primaryGenreName}</Text>
+        {showGenre && (podcast.language || podcast.primaryGenreName) && (
+          <View style={styles.badgesRow}>
+            {!!podcast.language && (
+              <Text style={styles.languageBadge}>{podcast.language}</Text>
+            )}
+            {!!podcast.primaryGenreName && (
+              <Text style={styles.genre}>{podcast.primaryGenreName}</Text>
+            )}
+          </View>
         )}
       </View>
 
@@ -63,9 +70,22 @@ const styles = StyleSheet.create({
     color: '#71717a',
     marginTop: 4,
   },
-  genre: {
-    alignSelf: 'flex-start',
+  badgesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
     marginTop: 8,
+  },
+  languageBadge: {
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#92400e',
+    backgroundColor: '#fef3c7',
+  },
+  genre: {
     paddingVertical: 2,
     paddingHorizontal: 8,
     borderRadius: 6,

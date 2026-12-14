@@ -4,24 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import Artwork from '../components/Artwork';
+import PodcastPlayer from '../components/PodcastPlayer';
+import { gunOnce } from '../utils/format';
 import { isPodcastSaved, toggleSavedPodcast } from '../utils/storage';
-
-// Son bölüm tarihini "x gün önce" biçimine çevirir
-const gunOnce = (tarih) => {
-  if (!tarih) {
-    return 'Bilinmiyor';
-  }
-  const timestamp = new Date(tarih).getTime();
-  if (Number.isNaN(timestamp)) {
-    return 'Bilinmiyor';
-  }
-  const fark = Date.now() - timestamp; // milisaniye
-  const gun = Math.floor(fark / (1000 * 60 * 60 * 24));
-  if (gun <= 0) {
-    return 'Bugün';
-  }
-  return `${gun} gün önce`;
-};
 
 export default function DetayScreen({ route, navigation }) {
   // 1. VERİ: Liste ekranından navigasyon parametresiyle gelen kayıt
@@ -111,6 +96,15 @@ export default function DetayScreen({ route, navigation }) {
         <Text style={styles.artist}>{podcast.artistName}</Text>
 
         <View style={styles.infoBox}>
+          {!!podcast.language && (
+            <>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Dil</Text>
+                <Text style={styles.infoValue}>{podcast.language}</Text>
+              </View>
+              <View style={styles.separator} />
+            </>
+          )}
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Tür</Text>
             <Text style={styles.infoValue}>{podcast.primaryGenreName || 'Bilinmiyor'}</Text>
@@ -162,6 +156,8 @@ export default function DetayScreen({ route, navigation }) {
           <Ionicons name="share-outline" size={18} color="#18181b" />
           <Text style={styles.secondaryText}>Paylaş</Text>
         </Pressable>
+
+        <PodcastPlayer collectionId={podcast.collectionId} />
       </ScrollView>
     </SafeAreaView>
   );

@@ -4,10 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import PodcastCard from '../components/PodcastCard';
+import { fetchAllHistoryPodcasts, LANGUAGES } from '../utils/itunesApi';
 import { getSavedPodcasts } from '../utils/storage';
-
-// K27-b · Tarih podcast'leri (iTunes Search)
-const API_URL = 'https://itunes.apple.com/search?limit=25&term=history&entity=podcast';
 
 export default function ListeScreen({ navigation }) {
   // 1. DURUM (STATE)
@@ -16,6 +14,7 @@ export default function ListeScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
+  const [language, setLanguage] = useState('Tümü');
   const [genre, setGenre] = useState('Tümü');
   const [savedIds, setSavedIds] = useState(() => new Set());
 
@@ -24,7 +23,7 @@ export default function ListeScreen({ navigation }) {
     setSavedIds(new Set(list.map((item) => item.collectionId)));
   };
 
-  // 2. VERİYİ ÇEK
+  // 2. VERİYİ ÇEK (Türkçe, Arapça, İngilizce)
   const loadPodcasts = async (isRefresh = false) => {
     if (isRefresh) {
       setRefreshing(true);
@@ -33,12 +32,7 @@ export default function ListeScreen({ navigation }) {
     }
     setError(null);
     try {
-      const response = await fetch(API_URL);
-      if (!response.ok) {
-        throw new Error(`Sunucu hatası: ${response.status}`);
-      }
-      const json = await response.json();
-      const results = Array.isArray(json.results) ? json.results : [];
+      const results = await fetchAllHistoryPodcasts();
       setPodcasts(results);
       if (genre !== 'Tümü' && !results.some((item) => item.primaryGenreName === genre)) {
         setGenre('Tümü');
@@ -59,17 +53,32 @@ export default function ListeScreen({ navigation }) {
     return unsubscribe;
   }, [navigation]);
 
-  // Tür çipleri: verideki türler, tekrar etmeden
+  // Dil süzgeci sonrası tür çipleri: verideki türler, tekrar etmeden
+  const podcastsByLanguage = podcasts.filter(
+    (item) => language === 'Tümü' || item.language === language
+  );
+
   const genres = ['Tümü'];
-  podcasts.forEach((item) => {
+  podcastsByLanguage.forEach((item) => {
     if (item.primaryGenreName && !genres.includes(item.primaryGenreName)) {
       genres.push(item.primaryGenreName);
     }
   });
 
-  // Arama (büyük/küçük harfe duyarsız, ad ve yapımcı) + tür süzgeci
+  const handleSelectLanguage = (nextLang) => {
+    setLanguage(nextLang);
+    if (
+      genre !== 'Tümü' &&
+      nextLang !== 'Tümü' &&
+      !podcasts.some((item) => item.language === nextLang && item.primaryGenreName === genre)
+    ) {
+      setGenre('Tümü');
+    }
+  };
+
+  // Arama (büyük/küçük harfe duyarsız, ad ve yapımcı) + dil + tür süzgeci
   const query = search.trim().toLowerCase();
-  const filtered = podcasts.filter((item) => {
+  const filtered = podcastsByLanguage.filter((item) => {
     const nameMatch = (item.collectionName || '').toLowerCase().includes(query);
     const artistMatch = (item.artistName || '').toLowerCase().includes(query);
     const genreMatch = genre === 'Tümü' || item.primaryGenreName === genre;
@@ -97,6 +106,25 @@ export default function ListeScreen({ navigation }) {
             <Ionicons name="close-circle" size={18} color="#71717a" />
           </Pressable>
         )}
+      </View>
+
+      <View>
+        <FlatList
+          data={LANGUAGES}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyExtractor={(item) => item}
+          contentContainerStyle={styles.chipList}
+          renderItem={({ item }) => (
+            <Pressable
+              style={[styles.chip, language === item && styles.langChipActive]}
+              onPress={() => handleSelectLanguage(item)}
+            >
+              <Text style={[styles.chipText, language === item && styles.chipTextActive]}>{item}</Text>
+            </Pressable>
+          )}
+        />
       </View>
 
       {genres.length > 1 && (
@@ -161,11 +189,12 @@ export default function ListeScreen({ navigation }) {
           ListEmptyComponent={
             <View style={styles.emptyBox}>
               <Text style={styles.empty}>Sonuç bulunamadı.</Text>
-              {(query.length > 0 || genre !== 'Tümü') && (
+              {(query.length > 0 || language !== 'Tümü' || genre !== 'Tümü') && (
                 <Pressable
                   style={styles.resetButton}
                   onPress={() => {
                     setSearch('');
+                    setLanguage('Tümü');
                     setGenre('Tümü');
                   }}
                 >
@@ -256,6 +285,10 @@ const styles = StyleSheet.create({
   chipActive: {
     backgroundColor: '#18181b',
     borderColor: '#18181b',
+  },
+  langChipActive: {
+    backgroundColor: '#d97706',
+    borderColor: '#d97706',
   },
   chipText: {
     color: '#3f3f46',
